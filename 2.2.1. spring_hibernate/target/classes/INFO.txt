@@ -1,0 +1,67 @@
+
+1. @Repository. Эта аннотация помечает класс как репозиторий - компонент доступа к данным.
+
+     - Стереотип Spring - указывает фреймворку, что этот класс является DAO (Data Access Object) компонентом
+
+     - Автоматическое сканирование - Spring автоматически обнаруживает и регистрирует этот класс как бин
+
+     - Преобразование исключений - автоматически преобразует специфические исключения Hibernate/JPA в Spring DataAccessException
+
+     - Чистая архитектура - явно указывает на слой доступа к данным в архитектуре приложения
+
+
+2. @SuppressWarnings("unchecked"). Подавляет предупреждения компилятора о непроверяемых операциях.
+
+     - Метод createQuery() возвращает Query, который затем приводится к TypedQuery<User>. Это небезопасное приведение
+       типа, о котором компилятор выдает предупреждение. Аннотация подавляет это предупреждение.
+
+     - TypedQuery<User> query = sessionFactory.getCurrentSession()
+               .createQuery("from User", User.class); // явное указание типа
+
+     - В этом случае аннотация @SuppressWarnings("unchecked") не понадобится, так как используется
+      типобезопасный вариант метода.
+
+3. TypedQuery<User>
+
+     - В методе listUsers() класса UserDaoImp используется интерфейс TypedQuery<Х>, который расширяет
+       интерфейс Query. Благодаря TypedQuery<User> компилятор знает, что результатом будет List<User>
+
+       + Не нужно приводить типы вручную как например в этом варианте кода:
+
+       public List<User> listUsers() {
+          Query query = sessionFactory.getCurrentSession().createQuery("from User");
+          return (List<User>) query.getResultList(); // требуется приведение типа
+       }
+
+       getResultList() - выполняет запрос и возвращает список результатов. Возвращает List<User>, а не List<Object>
+
+       + Исключаются ошибки ClassCastException
+       + Типобезопасность (компилятор проверяет типы), читаемость - код становится более понятным.
+
+4. Метод List getResultList() интерфейсов Query и TypedQuery<Х>.
+
+     - Query - "старый", нетипизированный интерфейс. Метод List getResultList() из интерфейса Query.
+       Возвращаемый тип: List (сырой тип, raw type). Это означает, что компилятор Java не знает, объекты какого
+       типа находятся в этом списке. Пример (проблемный):
+
+       Query query = entityManager.createQuery("SELECT e FROM Employee e");
+       List results = query.getResultList(); // Получили "сырой" List
+
+       for (Object obj : results) {
+           // Обязательно нужно явное приведение типа!
+           Employee employee = (Employee) obj; // ClassCastException может случиться здесь, если мы ошиблись в JPQL
+           System.out.println(employee.getName());
+       }
+
+     - <X> List<X> getResultList(). Этот метод принадлежит параметризованному интерфейсу TypedQuery<X>, который
+       наследуется от Query. Возвращаемый тип: List<X>. Компилятор точно знает, что в списке находятся объекты типа X
+       Пример (безопасный):
+
+       // Обратите внимание, что мы указываем класс результата (Employee.class)
+
+       TypedQuery<Employee> query = entityManager.createQuery("SELECT e FROM Employee e", Employee.class);
+       List<Employee> results = query.getResultList(); // Получили List<Employee>
+
+       for (Employee employee : results) { // Приведение типа не нужно!
+           System.out.println(employee.getName());
+       }

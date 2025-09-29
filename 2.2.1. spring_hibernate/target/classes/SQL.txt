@@ -1,0 +1,12 @@
+
+CREATE TABLE IF NOT EXISTS users(id INT AUTO_INCREMENT PRIMARY KEY,
+                                name VARCHAR(50) NOT NULL,lastName  VARCHAR(50) NOT NULL, age INT)
+
+DROP TABLE IF EXISTS users
+
+insert into users values(1, 'Tom', 'Redl', 22),
+                        (2, 'Bob', 'Wolfson', 28),
+                        (3, 'Andrey', 'Fomin', 31),
+                        (4, 'Alexey', 'Parhomenko', 44)
+
+SELECT * FROM users

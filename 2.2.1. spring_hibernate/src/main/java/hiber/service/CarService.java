@@ -1,7 +1,7 @@
-package hiber.dao;
+package hiber.service;
 
 import hiber.model.User;
 
-public interface CarDao {
+public interface CarService {
     User getCarUser(String model, int series);
 }
